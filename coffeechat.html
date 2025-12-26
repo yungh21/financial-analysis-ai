@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="커피챗 문의 페이지">
+    <meta name="keywords" content="커피챗, 네트워킹, 문의">
+    <title>커피챗 | Portfolio</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 네비게이션 바 -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo">Portfolio</a>
+            <button class="nav-toggle" id="navToggle" aria-label="메뉴 토글">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html#hero" class="nav-link">Home</a></li>
+                <li><a href="index.html#about" class="nav-link">About</a></li>
+                <li><a href="index.html#skills" class="nav-link">Skills</a></li>
+                <li><a href="index.html#projects" class="nav-link">Projects</a></li>
+                <li><a href="index.html#experience" class="nav-link">Experience</a></li>
+                <li><a href="coffeechat.html" class="nav-link">커피챗</a></li>
+                <li><a href="index.html#contact" class="nav-link">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 커피챗 섹션 -->
+    <section id="coffeechat" class="coffeechat" style="padding-top: 100px;">
+        <div class="container">
+            <h2 class="section-title">커피챗</h2>
+            <div class="coffeechat-content">
+                <div class="coffeechat-info">
+                    <p>함께 이야기 나누고 싶으신가요? 커피챗을 통해 만나요!</p>
+                    <p class="coffeechat-description">
+                        경험 공유, 협업 제안, 또는 단순히 네트워킹을 원하신다면 
+                        언제든지 문의해주세요. 함께 성장할 수 있는 기회를 만들어봐요.
+                    </p>
+                </div>
+                <form class="coffeechat-form" id="coffeechatForm">
+                    <div class="form-group">
+                        <label for="coffeechat-name">성함 및 소속</label>
+                        <input type="text" id="coffeechat-name" name="name" placeholder="예: 홍길동 (ABC 회사)" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="coffeechat-email">연락받으실 이메일</label>
+                        <input type="email" id="coffeechat-email" name="email" placeholder="your.email@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="coffeechat-message">문의 내용</label>
+                        <textarea id="coffeechat-message" name="message" rows="6" placeholder="커피챗에서 논의하고 싶은 주제나 내용을 자유롭게 작성해주세요." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">문의하기</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 푸터 -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 Portfolio. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
+

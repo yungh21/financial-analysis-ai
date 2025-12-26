@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 재무제표 AI 분석 시스템</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            margin: 5px;
+            font-size: 0.9em;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-card h3 {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .metric-card .value {
+            font-size: 1.5em;
+            font-weight: 700;
+            color: #333;
+            word-break: break-all;
+        }
+
+        .ratio-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .ratio-item:last-child {
+            border-bottom: none;
+        }
+
+        .ratio-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .ratio-value {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .analysis-text {
+            line-height: 1.8;
+            color: #444;
+            white-space: pre-wrap;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section-title {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #333;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .error {
+            background: #ff4444;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .qa-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .qa-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .qa-input input {
+            flex: 1;
+        }
+
+        .qa-input button {
+            width: auto;
+            padding: 12px 30px;
+        }
+
+        .qa-answer {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .metric-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 재무제표 AI 분석 시스템</h1>
+            <p>OpenDart + Gemini 2.5 Flash</p>
+            <div>
+                <span class="badge">⚡ 초고속 분석</span>
+                <span class="badge">🤖 AI 기반</span>
+                <span class="badge">🇰🇷 한국어 지원</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="section-title">🔍 기업 재무 분석</h2>
+            
+            <div class="error" id="error"></div>
+
+            <form id="analysisForm">
+                <div class="form-group">
+                    <label for="company">기업 선택 (총 {{ companies|length }}개)</label>
+                    <input type="text" id="companySearch" placeholder="기업명 검색..." style="margin-bottom: 10px;">
+                    <select id="company" name="company" required size="10" style="height: 200px;">
+                        <option value="">기업을 선택하세요</option>
+                        {% for comp in companies %}
+                        <option value="{{ comp.corp_code }}" data-name="{{ comp.name }}" data-stock="{{ comp.stock_code }}">
+                            {{ comp.name }} ({{ comp.stock_code }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="year">사업연도</label>
+                    <input type="number" id="year" name="year" min="2015" max="2024" value="2018" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="reportType">보고서 유형</label>
+                    <select id="reportType" name="reportType" required>
+                        {% for name, code in report_types.items() %}
+                        <option value="{{ code }}">{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit" class="btn" id="analyzeBtn">
+                    🚀 분석 시작
+                </button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>AI가 재무제표를 분석하고 있습니다...</p>
+                <p style="color: #999; margin-top: 10px;">약 10-20초 소요됩니다</p>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="card">
+                <h2 class="section-title">📊 주요 재무 지표</h2>
+                <div class="metric-grid" id="metricsGrid"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">📈 재무 비율</h2>
+                <div id="ratiosContainer"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">🤖 Gemini 2.5 AI 분석</h2>
+                <div class="analysis-text" id="analysisText"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="section-title">💬 AI에게 질문하기</h2>
+                <div class="qa-section">
+                    <div class="qa-input">
+                        <input type="text" id="questionInput" placeholder="예: 이 회사의 재무 건전성은 어떤가요?">
+                        <button class="btn" onclick="askQuestion()">질문하기</button>
+                    </div>
+                    <div class="qa-answer" id="qaAnswer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentData = {};
+
+        document.getElementById('analysisForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const company = document.getElementById('company');
+            const year = document.getElementById('year').value;
+            const reportType = document.getElementById('reportType').value;
+            const companyName = company.options[company.selectedIndex].dataset.name;
+            const corpCode = company.value;
+
+            // UI 업데이트
+            document.getElementById('error').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('analyzeBtn').disabled = true;
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        corp_code: corpCode,
+                        bsns_year: year,
+                        reprt_code: reportType,
+                        company_name: companyName
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentData = data;
+                    displayResults(data);
+                } else {
+                    showError(data.error);
+                }
+            } catch (error) {
+                showError('분석 중 오류가 발생했습니다: ' + error.message);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('analyzeBtn').disabled = false;
+            }
+        });
+
+        function displayResults(data) {
+            // 주요 지표
+            const metricsGrid = document.getElementById('metricsGrid');
+            metricsGrid.innerHTML = '';
+            for (const [name, value] of Object.entries(data.key_metrics)) {
+                metricsGrid.innerHTML += `
+                    <div class="metric-card">
+                        <h3>${name}</h3>
+                        <div class="value">${value.amount}</div>
+                        <small>${value.currency}</small>
+                    </div>
+                `;
+            }
+
+            // 재무 비율
+            const ratiosContainer = document.getElementById('ratiosContainer');
+            ratiosContainer.innerHTML = '';
+            for (const [name, value] of Object.entries(data.financial_ratios)) {
+                ratiosContainer.innerHTML += `
+                    <div class="ratio-item">
+                        <span class="ratio-name">${name}</span>
+                        <span class="ratio-value">${value}%</span>
+                    </div>
+                `;
+            }
+
+            // AI 분석
+            document.getElementById('analysisText').textContent = data.analysis;
+
+            // 결과 표시
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function askQuestion() {
+            const questionInput = document.getElementById('questionInput');
+            const question = questionInput.value.trim();
+            
+            if (!question) {
+                alert('질문을 입력해주세요.');
+                return;
+            }
+
+            const qaAnswer = document.getElementById('qaAnswer');
+            qaAnswer.innerHTML = '<div class="spinner"></div><p>AI가 답변을 생성하고 있습니다...</p>';
+            qaAnswer.style.display = 'block';
+
+            try {
+                const response = await fetch('/api/question', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        question: question,
+                        financial_data: currentData,
+                        context: `회사명: ${currentData.company_name}, 연도: ${currentData.year}`
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    qaAnswer.innerHTML = `
+                        <strong>질문:</strong> ${question}<br><br>
+                        <strong>답변:</strong><br>${data.answer}
+                    `;
+                } else {
+                    qaAnswer.innerHTML = `<strong>오류:</strong> ${data.error}`;
+                }
+            } catch (error) {
+                qaAnswer.innerHTML = `<strong>오류:</strong> ${error.message}`;
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = '❌ ' + message;
+            errorDiv.style.display = 'block';
+        }
+
+        // Enter 키로 질문하기
+        document.getElementById('questionInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                askQuestion();
+            }
+        });
+
+        // 기업 검색 기능
+        document.getElementById('companySearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const select = document.getElementById('company');
+            const options = select.options;
+            
+            for (let i = 1; i < options.length; i++) {
+                const text = options[i].text.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    options[i].style.display = '';
+                } else {
+                    options[i].style.display = 'none';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+
